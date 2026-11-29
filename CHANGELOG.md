@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Added
+- `safe_btc.pqhd`: an independent implementation of pqhd v0.1.0
+  (github.com/pqdh/pqhd), the draft standard for deriving ML-DSA, SLH-DSA and
+  ML-KEM keys from a BIP-39 mnemonic through BIP-85. It was written from the
+  spec alone and reproduces all 162 published vectors. Every public key is
+  cross-checked with OpenSSL plus a second implementation.
+- `tools/verify_pqhd_vectors.py` and `tools/slh_dsa_ref.py` (minimal FIPS 205
+  key generation, matching OpenSSL for all 12 SLH-DSA parameter sets).
+- `docs/research/pqhd-independent-check.md`: results, a proposed SHRINCS
+  registry entry, and open questions for pqhd.
+
 ### Documentation
 - The BIP draft and README are marked as a personal research draft, not
   submitted and on hold, with pointers to the PQC output type discussion on

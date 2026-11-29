@@ -120,6 +120,7 @@ src/safe_btc/
   consensus.py         reference spending rules and relay policy
   psbt.py              BIP-174 PSBTs with proprietary PQ fields
   keys.py              BIP-39 + hardened derivation, key files (0600)
+  pqhd.py              independent implementation of pqhd (PQ keys from a mnemonic)
   wallet.py            exposure classifier, recoverable migration plans
   canary.py            NUMS-key canary with Esplora polling
   wallet_integration/  Electrum file helper, Core RPC, size/fee estimates
@@ -128,9 +129,12 @@ docs/
   bip/                 BIP draft + test vectors
   address-format.md    implementer summary
   migration-guide.md   user guide
-  research/            signature aggregation notes
-tools/generate_bip_vectors.py
-tests/                 includes official BIP-341 and BIP-350 vectors
+  research/            signature aggregation, pqhd check + SHRINCS entry proposal
+tools/
+  generate_bip_vectors.py
+  verify_pqhd_vectors.py  checks every pqhd vector and public key
+  slh_dsa_ref.py          minimal FIPS 205 keygen for cross-checks
+tests/                 includes official BIP-341, BIP-350, BIP-85 and pqhd vectors
 ```
 
 ## Roadmap
@@ -147,6 +151,8 @@ tests/                 includes official BIP-341 and BIP-350 vectors
 | Decide ML-DSA-44 vs -65, hybrid key type | Open |
 | Bitcoin Core patch (regtest) and validation benchmarks | Planned |
 | Signature aggregation | Research only ([notes](docs/research/signature-aggregation.md)) |
+| Independent check of [pqhd](https://github.com/pqdh/pqhd) PQ key derivation (all 162 vectors) | Done ([notes](docs/research/pqhd-independent-check.md)) |
+| SHRINCS entry for the pqhd registry | Proposed (same notes) |
 
 See [CHANGELOG.md](CHANGELOG.md) for what changed in 0.2.
 
