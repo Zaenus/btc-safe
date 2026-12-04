@@ -109,8 +109,11 @@ Sources for the counts:
   worst case (which implies about 3,878).
 
 Per byte, SHRINCS's maximum of 0.483 compressions per signature byte is
-0.05× Schnorr's with SHA-NI, 0.16× in software, and 0.24× against the 127
-yardstick.
+0.05× Schnorr's with SHA-NI (about 1/19), 0.16× in software (about 1/6), and
+0.24× against the 127 yardstick (about 1/4). This agrees with conduition's
+estimate in [post 9 of the thread](https://delvingbitcoin.org/t/pqc-output-type-discussion/2749/9):
+about 1/16 of Schnorr's cost per byte with SHA-256 hardware acceleration, and
+about 1/4 without.
 
 **Which yardstick should consensus use?** The limit has to hold on the
 slowest hardware that must keep up with the chain, not on a fast laptop.
