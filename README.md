@@ -3,9 +3,18 @@
 Post-quantum output format, reference implementation and tooling for Bitcoin.
 The repository is `btc-safe`; the Python package and CLI are `safe-btc`.
 
-> **Research software.** The witness v3 output type proposed here is **not
+> **Research software.** The witness v3 output type described here is **not
 > active** on any Bitcoin network. Coins sent to a mainnet `bc1r` address today
 > can be taken by anyone. The tools default to testnet.
+
+> **Status: on hold.** The BIP draft in this repository is a personal research
+> draft. It has not been submitted and is not seeking adoption. Bitcoin's
+> post-quantum design work is converging elsewhere: see the Delving Bitcoin
+> [PQC output type discussion](https://delvingbitcoin.org/t/pqc-output-type-discussion/2749),
+> [BIP-360 (P2MR)](https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki)
+> and [SHRINCS](https://github.com/SHRINCS/shrincs-bip/blob/main/SHRINCS.md).
+> The code is kept as a reference implementation, test-vector source and
+> exposure tool.
 
 ## The problem
 
@@ -14,7 +23,10 @@ algorithm on a cryptographically relevant quantum computer (CRQC):
 
 * **Long-exposure attacks** hit keys already on-chain: P2PK, Taproot (the output
   key is in the scriptPubKey), and any address that has been spent from or
-  reused. BIP-361 cites more than 34% of all bitcoin as exposed this way.
+  reused, plus bare multisig. That was 7,159,718 BTC (35.6% of supply) at
+  block 975,029 on 2026-11-08, per ChainQuery's weekly
+  [UTXO-set walk](https://chainquery.com/reports/quantum-exposure); BIP-361
+  cited more than 34% in March 2026.
 * **Short-exposure attacks** hit any secp256k1 spend while it waits in the
   mempool, including never-reused P2WPKH.
 
@@ -38,9 +50,11 @@ A new witness version 3 output spent with **ML-DSA-65** (FIPS 204):
 * A key type byte lets future soft forks add ML-DSA-44, SLH-DSA, FN-DSA or
   hybrid keys without spending another witness version.
 
-Read the [BIP draft](docs/bip/0001-pq-address-format.md) and its
-[test vectors](docs/bip/0001-test-vectors.json). Discussion is on
-[Delving Bitcoin](https://delvingbitcoin.org/t/bip-draft-witness-version-3-ml-dsa-65-post-quantum-key-path-spending/2422).
+Read the [BIP draft](docs/bip/0001-pq-address-format.md) (personal research draft, not submitted) and its
+[test vectors](docs/bip/0001-test-vectors.json). It builds on echelonresearch's
+earlier [witness v3 draft](https://delvingbitcoin.org/t/bip-draft-witness-version-3-ml-dsa-65-post-quantum-key-path-spending/2422)
+(Delving Bitcoin, April 2026), which introduced the `bc1r` ML-DSA-65 output and
+the `"PQSighash"` tag; the BIP lists what differs.
 
 ## Installation
 
@@ -106,6 +120,7 @@ src/safe_btc/
   consensus.py         reference spending rules and relay policy
   psbt.py              BIP-174 PSBTs with proprietary PQ fields
   keys.py              BIP-39 + hardened derivation, key files (0600)
+  pqhd.py              independent implementation of pqhd (PQ keys from a mnemonic)
   wallet.py            exposure classifier, recoverable migration plans
   canary.py            NUMS-key canary with Esplora polling
   wallet_integration/  Electrum file helper, Core RPC, size/fee estimates
@@ -114,9 +129,12 @@ docs/
   bip/                 BIP draft + test vectors
   address-format.md    implementer summary
   migration-guide.md   user guide
-  research/            signature aggregation notes
-tools/generate_bip_vectors.py
-tests/                 includes official BIP-341 and BIP-350 vectors
+  research/            signature aggregation, pqhd check + SHRINCS entry proposal
+tools/
+  generate_bip_vectors.py
+  verify_pqhd_vectors.py  checks every pqhd vector and public key
+  slh_dsa_ref.py          minimal FIPS 205 keygen for cross-checks
+tests/                 includes official BIP-341, BIP-350, BIP-85 and pqhd vectors
 ```
 
 ## Roadmap
@@ -129,10 +147,12 @@ tests/                 includes official BIP-341 and BIP-350 vectors
 | Reference spending rules, relay policy, test vectors | Done (draft) |
 | PSBT support (proprietary fields) | Done (prototype) |
 | Migration planner, NUMS canary | Done |
-| Community review on Delving Bitcoin / bitcoin-dev | In progress |
+| BIP submission / community review | On hold (see Status above) |
 | Decide ML-DSA-44 vs -65, hybrid key type | Open |
 | Bitcoin Core patch (regtest) and validation benchmarks | Planned |
 | Signature aggregation | Research only ([notes](docs/research/signature-aggregation.md)) |
+| Independent check of [pqhd](https://github.com/pqdh/pqhd) PQ key derivation (all 162 vectors) | Done ([notes](docs/research/pqhd-independent-check.md)) |
+| SHRINCS entry for the pqhd registry | Proposed (same notes) |
 
 See [CHANGELOG.md](CHANGELOG.md) for what changed in 0.2.
 
