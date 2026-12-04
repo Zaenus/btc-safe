@@ -1,0 +1,6 @@
+{"op": "SHA-256 compression", "impl": "OpenSSL 3.5.5 27 Jan 2026", "sha_ni_disabled": false, "ns": 34.54, "ns_min": 34.22}
+{"op": "SHA-256 compression", "impl": "OpenSSL 3.5.5 27 Jan 2026", "sha_ni_disabled": true, "ns": 105.19, "ns_min": 104.00}
+{"op": "SHA-256 compression", "impl": "OpenSSL 3.5.5 27 Jan 2026", "sha_ni_disabled": false, "ns": 35.29, "ns_min": 34.32}
+{"op": "SHA-256 compression", "impl": "OpenSSL 3.5.5 27 Jan 2026", "sha_ni_disabled": true, "ns": 105.40, "ns_min": 103.86}
+{"op": "SHA-256 compression", "impl": "OpenSSL 3.5.5 27 Jan 2026", "sha_ni_disabled": false, "ns": 34.65, "ns_min": 34.34}
+{"op": "SHA-256 compression", "impl": "OpenSSL 3.5.5 27 Jan 2026", "sha_ni_disabled": true, "ns": 105.30, "ns_min": 104.06}

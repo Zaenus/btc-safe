@@ -129,11 +129,12 @@ docs/
   bip/                 BIP draft + test vectors
   address-format.md    implementer summary
   migration-guide.md   user guide
-  research/            signature aggregation, pqhd check + SHRINCS entry proposal
+  research/            signature aggregation, pqhd check + SHRINCS entry, verification cost
 tools/
   generate_bip_vectors.py
   verify_pqhd_vectors.py  checks every pqhd vector and public key
   slh_dsa_ref.py          minimal FIPS 205 keygen for cross-checks
+  bench_verify/           PQ vs BIP-340 verification benchmark (C, libsecp256k1 + OpenSSL)
 tests/                 includes official BIP-341, BIP-350, BIP-85 and pqhd vectors
 ```
 
@@ -149,10 +150,11 @@ tests/                 includes official BIP-341, BIP-350, BIP-85 and pqhd vecto
 | Migration planner, NUMS canary | Done |
 | BIP submission / community review | On hold (see Status above) |
 | Decide ML-DSA-44 vs -65, hybrid key type | Open |
-| Bitcoin Core patch (regtest) and validation benchmarks | Planned |
+| Bitcoin Core patch (regtest) | Planned |
 | Signature aggregation | Research only ([notes](docs/research/signature-aggregation.md)) |
 | Independent check of [pqhd](https://github.com/pqdh/pqhd) PQ key derivation (all 162 vectors) | Done ([notes](docs/research/pqhd-independent-check.md)) |
 | SHRINCS entry for the pqhd registry | Proposed (same notes) |
+| Verification cost of ML-DSA, SLH-DSA and SHRINCS vs BIP-340 | Done, one machine ([notes](docs/research/verification-cost.md)) |
 
 See [CHANGELOG.md](CHANGELOG.md) for what changed in 0.2.
 

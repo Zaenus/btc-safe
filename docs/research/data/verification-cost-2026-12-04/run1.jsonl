@@ -1,0 +1,16 @@
+{"scheme": "BIP-340 Schnorr", "impl": "libsecp256k1 v0.8.0", "pk_bytes": 32, "sig_bytes": 64, "verify_ns": 17945.6, "verify_ns_min": 17884.4, "from_raw_ns": 20622.4, "from_raw_ns_min": 20570.1}
+{"scheme": "ML-DSA-44", "impl": "OpenSSL 3.5.5 27 Jan 2026", "pk_bytes": 1312, "sig_bytes": 2420, "verify_ns": 70435.4, "verify_ns_min": 70209.2, "from_raw_ns": 74948.2, "from_raw_ns_min": 74332.2}
+{"scheme": "ML-DSA-65", "impl": "OpenSSL 3.5.5 27 Jan 2026", "pk_bytes": 1952, "sig_bytes": 3309, "verify_ns": 109558.4, "verify_ns_min": 108307.0, "from_raw_ns": 114219.3, "from_raw_ns_min": 113746.9}
+{"scheme": "ML-DSA-87", "impl": "OpenSSL 3.5.5 27 Jan 2026", "pk_bytes": 2592, "sig_bytes": 4627, "verify_ns": 170708.0, "verify_ns_min": 169186.2, "from_raw_ns": 177117.6, "from_raw_ns_min": 175944.4}
+{"scheme": "SLH-DSA-SHA2-128s", "impl": "OpenSSL 3.5.5 27 Jan 2026", "pk_bytes": 32, "sig_bytes": 7856, "verify_ns": 216551.3, "verify_ns_min": 215111.9, "from_raw_ns": 217037.3, "from_raw_ns_min": 216192.1}
+{"scheme": "SLH-DSA-SHA2-128f", "impl": "OpenSSL 3.5.5 27 Jan 2026", "pk_bytes": 32, "sig_bytes": 17088, "verify_ns": 594606.4, "verify_ns_min": 591894.6, "from_raw_ns": 598402.6, "from_raw_ns_min": 592955.8}
+{"scheme": "SLH-DSA-SHA2-192s", "impl": "OpenSSL 3.5.5 27 Jan 2026", "pk_bytes": 48, "sig_bytes": 16224, "verify_ns": 376346.3, "verify_ns_min": 374391.4, "from_raw_ns": 377807.3, "from_raw_ns_min": 375942.0}
+{"scheme": "SLH-DSA-SHA2-192f", "impl": "OpenSSL 3.5.5 27 Jan 2026", "pk_bytes": 48, "sig_bytes": 35664, "verify_ns": 958570.2, "verify_ns_min": 953786.6, "from_raw_ns": 958363.4, "from_raw_ns_min": 953148.7}
+{"scheme": "SLH-DSA-SHA2-256s", "impl": "OpenSSL 3.5.5 27 Jan 2026", "pk_bytes": 64, "sig_bytes": 29792, "verify_ns": 523636.4, "verify_ns_min": 515290.3, "from_raw_ns": 520392.4, "from_raw_ns_min": 516224.0}
+{"scheme": "SLH-DSA-SHA2-256f", "impl": "OpenSSL 3.5.5 27 Jan 2026", "pk_bytes": 64, "sig_bytes": 49856, "verify_ns": 991458.8, "verify_ns_min": 958804.4, "from_raw_ns": 957557.6, "from_raw_ns_min": 950855.9}
+{"scheme": "SLH-DSA-SHAKE-128s", "impl": "OpenSSL 3.5.5 27 Jan 2026", "pk_bytes": 32, "sig_bytes": 7856, "verify_ns": 508259.4, "verify_ns_min": 505530.7, "from_raw_ns": 510486.7, "from_raw_ns_min": 506689.9}
+{"scheme": "SLH-DSA-SHAKE-128f", "impl": "OpenSSL 3.5.5 27 Jan 2026", "pk_bytes": 32, "sig_bytes": 17088, "verify_ns": 1410622.8, "verify_ns_min": 1399219.8, "from_raw_ns": 1413533.3, "from_raw_ns_min": 1399139.8}
+{"scheme": "SLH-DSA-SHAKE-192s", "impl": "OpenSSL 3.5.5 27 Jan 2026", "pk_bytes": 48, "sig_bytes": 16224, "verify_ns": 773769.7, "verify_ns_min": 765930.8, "from_raw_ns": 777689.5, "from_raw_ns_min": 771469.6}
+{"scheme": "SLH-DSA-SHAKE-192f", "impl": "OpenSSL 3.5.5 27 Jan 2026", "pk_bytes": 48, "sig_bytes": 35664, "verify_ns": 2259376.7, "verify_ns_min": 2244904.4, "from_raw_ns": 2263328.1, "from_raw_ns_min": 2247069.9}
+{"scheme": "SLH-DSA-SHAKE-256s", "impl": "OpenSSL 3.5.5 27 Jan 2026", "pk_bytes": 64, "sig_bytes": 29792, "verify_ns": 1086459.7, "verify_ns_min": 1079053.8, "from_raw_ns": 1089506.4, "from_raw_ns_min": 1079554.7}
+{"scheme": "SLH-DSA-SHAKE-256f", "impl": "OpenSSL 3.5.5 27 Jan 2026", "pk_bytes": 64, "sig_bytes": 49856, "verify_ns": 2244425.6, "verify_ns_min": 2223702.3, "from_raw_ns": 2244570.3, "from_raw_ns_min": 2230141.6}
