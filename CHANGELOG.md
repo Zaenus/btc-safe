@@ -3,6 +3,15 @@
 ## Unreleased
 
 ### Added
+- `tools/bench_verify/`: a C benchmark of BIP-340 (libsecp256k1 v0.8.0)
+  against ML-DSA and all 12 SLH-DSA sets (OpenSSL 3.5) on one pinned core, a
+  per-compression SHA-256 benchmark (with and without SHA-NI), and an exact
+  SHA-256 compression count for SLH-DSA-SHA2-128s/f verification.
+- `docs/research/verification-cost.md`: results. Per signature, no NIST
+  scheme matches BIP-340 (ML-DSA-44 is 3.6x). Per byte, all are 0.08-0.38x
+  Schnorr's CPU cost. Hash-based costs relative to Schnorr shift about 5x with
+  SHA-256 hardware (one BIP-340 verification is about 599 compressions with
+  SHA-NI, 197 without, and 127 in the SHRINCS spec's benchmark).
 - `safe_btc.pqhd`: an independent implementation of pqhd v0.1.0
   (github.com/pqdh/pqhd), the draft standard for deriving ML-DSA, SLH-DSA and
   ML-KEM keys from a BIP-39 mnemonic through BIP-85. It was written from the
