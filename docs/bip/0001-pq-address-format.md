@@ -325,7 +325,10 @@ To be determined. No activation mechanism or signalling bit is proposed yet.
 * **keys**: seed, public key, commitment, scriptPubKey and addresses on each
   network;
 * **derivation**: BIP-39 mnemonic and path to key generation seed;
-* **sighash**: `SigMsg` and sighash for every hash type, with and without annex;
+* **sighash**: the signature message preimage and sighash for every hash type,
+  with and without annex. The `sig_msg` field is the **epoch-prefixed**
+  preimage, `0x00 || SigMsg(hash_type, 0)`, so it is hashed as is:
+  `sighash = TaggedHash("PQSighash", sig_msg)`. Do not prefix it again;
 * **spends**: complete signed transactions, each marked valid or invalid,
   standard or not, and whether it succeeded through an upgrade hook. Cases
   include a valid spend for each of the seven hash types; the annex; the wrong
@@ -341,6 +344,13 @@ implementation. The sighash code is also checked against the official BIP-341
 vectors. Those contain no annex cases, so the annex path is covered only by
 this BIP's own vectors; it was also compared by hand with Bitcoin Core's
 test-framework `TaprootSignatureMsg`.
+
+Independent checks (December 2026, vectors at commit `a6890b5`): Blackcoin-Dev
+reproduced all 24 sighash preimages and digests from this text and BIP-341
+without reading the reference code, and verified the 11 valid transaction
+signatures with the pq-crystals reference C implementation (mode 3, context
+`bitcoin:pq:tx`), a third implementation besides dilithium-py and OpenSSL.
+See [issue #2](https://github.com/Zaenus/btc-safe/issues/2).
 
 ## Reference implementation
 

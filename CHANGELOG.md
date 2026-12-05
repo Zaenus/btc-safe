@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Documentation
+- The BIP and the vector file now state that `sighash[].sig_msg` is the
+  epoch-prefixed preimage (`0x00 || SigMsg`) and must be hashed as is.
+  Blackcoin-Dev reported the ambiguity (issue #2).
+- The BIP records the independent checks of the vectors at `a6890b5`:
+  Blackcoin-Dev reproduced 24/24 sighashes from the text and verified the 11
+  valid transaction signatures with pq-crystals' reference C code.
+- `docs/research/verification-cost.md` adds hyperminer's warning about where
+  a per-signature cost is charged (issue #2).
+
 ### Added
 - `tools/bench_verify/`: a C benchmark of BIP-340 (libsecp256k1 v0.8.0)
   against ML-DSA and all 12 SLH-DSA sets (OpenSSL 3.5) on one pinned core, a
