@@ -138,6 +138,15 @@ should say which yardstick they use.
   signature bytes and ignores where those bytes sit. A real weight rule depends
   on whether the key is in the output (4 WU per byte) or in the witness
   (1 WU per byte).
+- **Where a per-signature cost is charged matters.** hyperminer, who runs
+  ML-DSA-44 in consensus on another chain, reports a pitfall
+  ([issue #2](https://github.com/Zaenus/btc-safe/issues/2)). They set a
+  sigop-style count for these signatures from a different implementation's
+  benchmark, and it came out about 28× too high. Worse, it was charged where
+  legacy sigop counting sees *output* scripts, so it caps how many
+  post-quantum outputs a block can create, not how many verifications it
+  does. Their advice: if a budget is added, measure on the node first, and
+  check which transaction the cost is charged to.
 - **Average versus worst case.** SLH-DSA averages assume random digests. A
   signer can grind toward the worst case, so limits should use the worst-case
   column.

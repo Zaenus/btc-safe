@@ -1,6 +1,9 @@
 {
  "title": "Test vectors for the witness v3 ML-DSA-65 BIP draft",
  "generator": "tools/generate_bip_vectors.py (deterministic ML-DSA signing via dilithium-py)",
+ "notes": {
+  "sighash.sig_msg": "Epoch-prefixed preimage: 0x00 || SigMsg(hash_type, 0) from BIP-341. Hash it as is: sighash = TaggedHash(sighash_tag, sig_msg). Do not prefix it again."
+ },
  "constants": {
   "witness_version": 3,
   "key_type_ml_dsa_65": 1,
