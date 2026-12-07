@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from safe_btc.consensus import PolicyError, ValidationError, check_policy, verify_input
-from safe_btc.pq_addresses import address_from_public_key, compute_commitment, script_pubkey
+from safe_btc.pq_addresses import address_from_public_key, compute_commitment, is_valid_address, script_pubkey
 from safe_btc.keys import derive_seed, mnemonic_to_seed
 from safe_btc.pq_signatures import MLDSA65
 from safe_btc.transaction import (
@@ -97,8 +97,14 @@ def test_vector_spend(v):
 
 def test_vectors_cover_required_cases():
     descs = " ".join(v["description"] for v in VECTORS["spends"])
-    for needle in ("annex", "0x00", "commitment", "SIGHASH_SINGLE", "upgrade hook", "message-signing context"):
+    for needle in ("annex", "0x00", "commitment", "SIGHASH_SINGLE", "upgrade hook", "message-signing context",
+                   "non-canonical signature encoding", "empty FIPS 204 context", "TapSighash", "0x80", "0x84"):
         assert needle in descs
+
+
+@pytest.mark.parametrize("v", VECTORS["invalid_addresses"], ids=[v["reason"] for v in VECTORS["invalid_addresses"]])
+def test_vector_invalid_address(v):
+    assert not is_valid_address(v["address"], v["network"])
 
 
 def test_dilithium_py_cross_check():

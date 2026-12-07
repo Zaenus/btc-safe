@@ -20,6 +20,7 @@ from pathlib import Path
 
 from dilithium_py.ml_dsa import ML_DSA_65
 
+from safe_btc import segwit_addr
 from safe_btc.consensus import ValidationError, check_policy, PolicyError, verify_input
 from safe_btc.hashing import tagged_hash
 from safe_btc.keys import derive_seed, mnemonic_to_seed
@@ -29,6 +30,7 @@ from safe_btc.pq_addresses import (
     NETWORK_HRPS,
     address_from_public_key,
     compute_commitment,
+    is_valid_address,
     key_blob,
     script_pubkey,
 )
@@ -281,6 +283,80 @@ def main() -> int:
     add("valid (upgrade hook), non-standard: 20-byte witness v3 program", tx, [TxOut(100_000, spk20)], 0,
         True, standard=False, upgradable=True)
 
+    # --- gap vectors suggested by hyperminer (issue #2), appended so that the
+    # numbering of the first 32 spends stays the same --------------------------
+
+    tx = base_tx(); tx.inputs[0].witness = []; tx.inputs[0].script_sig = b"\x51"
+    add("invalid: non-empty scriptSig on a 20-byte witness v3 program (rule 1 comes before rule 2)", tx,
+        [TxOut(100_000, spk20)], 0, False)
+
+    # Non-canonical hint encodings (FIPS 204 Algorithm 21, HintBitUnpack). The
+    # hint field is the last OMEGA + K = 55 + 6 bytes: 55 index slots, then the
+    # cumulative count for each of the 6 rows.
+    omega, k_rows = 55, 6
+    tx = base_tx(); sig = signed(k1, tx, spent, 0); msg0 = signature_hash(tx, 0, spent, 0)
+    hint = len(sig) - (omega + k_rows)
+    used, row0 = sig[-1], sig[len(sig) - k_rows]
+    assert used < omega and row0 >= 2, "vector needs an unused hint slot and two hints in row 0"
+    junk = bytearray(sig); junk[hint + omega - 1] = 1
+    swapped = bytearray(sig); swapped[hint], swapped[hint + 1] = sig[hint + 1], sig[hint]
+    for bad, what in ((junk, "non-zero byte in an unused hint slot"),
+                      (swapped, "hint indices out of order in row 0")):
+        assert not ML_DSA_65.verify(k1.pk, msg0, bytes(bad), ctx=CONTEXT_TX), what
+        tx = base_tx(); tx.inputs[0].witness = [bytes(bad), k1.blob]
+        add(f"invalid: non-canonical signature encoding, {what} (FIPS 204 sigDecode rejects it)",
+            tx, spent, 0, False)
+
+    for ht in (0x80, 0x84):
+        tx = base_tx(); tx.inputs[0].witness = [signed(k1, tx, spent, 0, 0x01)[:-1] + bytes([ht]), k1.blob]
+        add(f"invalid: undefined hash type 0x{ht:02x}", tx, spent, 0, False)
+
+    long_blob = bytes([KEY_TYPE_ML_DSA_65]) + k1.pk + b"\x00"
+    spk_long = script_pubkey(tagged_hash(COMMIT_TAG, long_blob))
+    tx = base_tx(); tx.inputs[0].witness = [b"\x00" * 3309, long_blob]
+    add("invalid: ML-DSA-65 key blob with a 1,953-byte public key", tx, [TxOut(100_000, spk_long)], 0, False)
+
+    tx = base_tx(); tx.inputs[0].witness = [signed(k1, tx, spent, 0, ctx=b""), k1.blob]
+    add("invalid: signature made with the empty FIPS 204 context", tx, spent, 0, False)
+
+    tx = base_tx()
+    tap_sighash = tagged_hash("TapSighash", sig_msg(tx, 0, spent, 0x00))
+    tx.inputs[0].witness = [k1.sign(tap_sighash), k1.blob]
+    add("invalid: signature over the BIP-341 TapSighash of the same transaction", tx, spent, 0, False)
+
+    tx = base_tx(); tx.inputs[0].witness = [blob50]
+    add("invalid: one-element stack starting with 0x50 (not an annex; reserved key type)", tx,
+        [TxOut(100_000, spk50)], 0, False)
+
+    tx = base_tx(); tx.inputs[0].witness = [b"anything", blob_future, annex]
+    add("valid (upgrade hook), non-standard: undefined key type 0x02 with an annex", tx,
+        [TxOut(100_000, spk_future)], 0, True, standard=False, upgradable=True)
+
+    tx = base_tx(2, [TxOut(150_000, k2.spk)])
+    padded = Transaction.deserialize(tx.serialize())
+    padded.outputs.append(TxOut(0, b"\x6a"))
+    lenient = tagged_hash(PQ_SIGHASH_TAG, sig_msg(padded, 1, spent2, 0x83)[:-32])
+    tx.inputs[1].witness = [k2.sign(lenient) + b"\x83", k2.blob]
+    add("invalid: SIGHASH_SINGLE|ANYONECANPAY without a corresponding output", tx, spent2, 1, False)
+
+    # --- invalid addresses ----------------------------------------------------------
+    program1 = compute_commitment(k1.pk)
+    data = [3] + segwit_addr.convertbits(program1, 8, 5)
+    good = address_from_public_key(k1.pk, "mainnet")
+    invalid_addresses = [
+        ("mainnet", segwit_addr.bech32_encode("bc", data, segwit_addr.Encoding.BECH32),
+         "bech32 checksum instead of bech32m (BIP-350)"),
+        ("mainnet", good[:4] + good[4:].upper(), "mixed case"),
+        ("mainnet", address_from_public_key(k1.pk, "testnet"), "testnet address where mainnet is expected"),
+        ("mainnet", segwit_addr.encode("bc", 2, program1), "witness version 2, not 3"),
+        ("mainnet", segwit_addr.encode("bc", 3, program1[:31]),
+         "31-byte witness v3 program: a valid BIP-350 address, but not a key address under this BIP"),
+    ]
+    invalid_address_vectors = []
+    for net, addr, reason in invalid_addresses:
+        assert addr and not is_valid_address(addr, net), reason
+        invalid_address_vectors.append({"address": addr, "network": net, "reason": reason})
+
     doc = {
         "title": "Test vectors for the witness v3 ML-DSA-65 BIP draft",
         "generator": "tools/generate_bip_vectors.py (deterministic ML-DSA signing via dilithium-py)",
@@ -300,10 +376,12 @@ def main() -> int:
         "derivation": derivation,
         "sighash": sighashes,
         "spends": spends,
+        "invalid_addresses": invalid_address_vectors,
     }
     OUT.write_text(json.dumps(doc, indent=1) + "\n")
     print(f"wrote {OUT} ({len(keys)} keys, {len(derivation)} derivations, "
-          f"{len(sighashes)} sighashes, {len(spends)} spends)")
+          f"{len(sighashes)} sighashes, {len(spends)} spends, "
+          f"{len(invalid_address_vectors)} invalid addresses)")
     return 0
 
 

@@ -3,6 +3,14 @@
 ## Unreleased
 
 ### Documentation
+- BIP spending rules clarified after hyperminer's independent validator
+  (issue #2): the rules apply in order (rule 1 before rule 2); rule 2 allows an
+  empty witness; an empty last element is never an annex; rule 7.1 applies to
+  the stack after annex removal; a signature FIPS 204's `sigDecode` rejects is
+  invalid. The relay policy states that P2WSH/tapscript element limits do not
+  apply, and the reference key derivation is now specified in full.
+- The BIP records hyperminer's checks of all 32 spends, the keys, addresses,
+  derivation seeds and size figures at `a6890b5`.
 - The BIP and the vector file now state that `sighash[].sig_msg` is the
   epoch-prefixed preimage (`0x00 || SigMsg`) and must be hashed as is.
   Blackcoin-Dev reported the ambiguity (issue #2).
@@ -13,6 +21,13 @@
   a per-signature cost is charged (issue #2).
 
 ### Added
+- Test vectors: spends 32 to 42 (scriptSig on a 20-byte program, two
+  non-canonical hint encodings, hash types 0x80 and 0x84, a 1,953-byte public
+  key, the empty FIPS 204 context, a signature over the BIP-341 TapSighash, a
+  one-element `0x50` stack, an undefined key type with an annex, and
+  SIGHASH_SINGLE|ANYONECANPAY without a matching output) and a new
+  `invalid_addresses` section. The first 32 spends are unchanged. Suggested by
+  hyperminer (issue #2).
 - `tools/bench_verify/`: a C benchmark of BIP-340 (libsecp256k1 v0.8.0)
   against ML-DSA and all 12 SLH-DSA sets (OpenSSL 3.5) on one pinned core, a
   per-compression SHA-256 benchmark (with and without SHA-NI), and an exact
