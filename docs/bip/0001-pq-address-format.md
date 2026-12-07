@@ -365,8 +365,12 @@ To be determined. No activation mechanism or signalling bit is proposed yet.
   and the upgrade hooks. Spends 32 to 42 were added after independent review:
   rule order, non-canonical signature encodings, the empty FIPS 204 context, a
   signature over the BIP-341 TapSighash, and more hash type and size edge cases.
-  Spends 43 to 45 sign undefined hash types over the SigMsg that carries the
-  undefined byte, so they fail only at rule 7.2;
+  Spends 43 to 45 sign undefined hash types over the message BIP-341's field
+  rules give when applied to that byte: `sha_outputs` is included, because
+  `hash_type & 3` is neither SIGHASH_NONE nor SIGHASH_SINGLE. (BIP-341 defines
+  no SigMsg for undefined hash types, and the structure of Bitcoin Core's
+  `SignatureHashSchnorr` would leave `sha_outputs` out.) The hash type is their
+  only defect, so a correct validator rejects them at rule 7.2;
 * **invalid_addresses**: strings that are not witness v3 key addresses for the
   given network, each with the reason.
 
@@ -392,7 +396,8 @@ reproduced. Their notes led to the clarifications of the rule order, rules 2,
 and the invalid addresses. At commit `7ae644d` the same validator, unchanged,
 confirmed all 43 spends and the 5 invalid addresses, and the full derivation
 chain from mnemonic to address. Spends 43 to 45, and the valid input 0 now in
-spends 21 and 42, came from their review of that commit. Tools:
+spends 21 and 42, came from their review of that commit. At commit `3ff771f`
+the same validator, still unchanged, confirmed all 46 spends. Tools:
 `AMA-CSharp-Code/btc-safe-vector-check`. See
 [issue #2](https://github.com/Zaenus/btc-safe/issues/2).
 

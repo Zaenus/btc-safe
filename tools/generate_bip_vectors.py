@@ -349,6 +349,8 @@ def main() -> int:
     # (hyperminer, issue #2). BIP-341's SigMsg layout depends only on
     # hash_type & 3 and & 0x80, so 0x04 has the layout of 0x01 and 0x80/0x84
     # that of 0x81; only the hash_type byte (offset 1, after the epoch) differs.
+    # This follows BIP-341's field rules as written (sha_outputs included);
+    # Bitcoin Core's SignatureHashSchnorr structure would omit sha_outputs here.
     for ht, layout in ((0x04, 0x01), (0x80, 0x81), (0x84, 0x81)):
         tx = base_tx()
         m = bytearray(sig_msg(tx, 0, spent, layout)); m[1] = ht
