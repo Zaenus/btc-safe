@@ -143,8 +143,8 @@ fails even when the witness program is not 32 bytes, as in Bitcoin Core.
    is not defined by this or a later BIP, the spend succeeds whatever the other
    stack elements are (upgrade hook, see below).
 7. For `key_type = 0x01` (ML-DSA-65):
-   1. The stack remaining after rule 3 must be exactly `[signature, key_blob]`, and
-      `public_key = key_blob[1:]` must be exactly 1,952 bytes.
+   1. The stack remaining after rule 3 must be exactly `[signature, key_blob]`.
+      Then `public_key = key_blob[1:]` must be exactly 1,952 bytes.
    2. If the signature is 3,309 bytes, `hash_type = 0x00` (SIGHASH_DEFAULT). If
       it is 3,310 bytes, `hash_type` is its last byte, which is removed; it must be
       one of `0x01, 0x02, 0x03, 0x81, 0x82, 0x83`. Any other length fails.
@@ -353,7 +353,10 @@ To be determined. No activation mechanism or signalling bit is proposed yet.
   preimage, `0x00 || SigMsg(hash_type, 0)`, so it is hashed as is:
   `sighash = TaggedHash("PQSighash", sig_msg)`. Do not prefix it again;
 * **spends**: complete signed transactions, each marked valid or invalid,
-  standard or not, and whether it succeeded through an upgrade hook. Cases
+  standard or not, and whether it succeeded through an upgrade hook. The
+  verdict is for the input at `input_index`. Every other input in the
+  transaction is valid, so a validator that checks whole transactions reaches
+  the same rule. Cases
   include a valid spend for each of the seven hash types; the annex; the wrong
   FIPS 204 context; the wrong key; empty and wrong-sized witnesses, key blobs,
   public keys and signatures; invalid hash type bytes; SIGHASH_SINGLE without a
@@ -361,7 +364,9 @@ To be determined. No activation mechanism or signalling bit is proposed yet.
   compute); non-empty scriptSig; key type `0x50` with and without an annex;
   and the upgrade hooks. Spends 32 to 42 were added after independent review:
   rule order, non-canonical signature encodings, the empty FIPS 204 context, a
-  signature over the BIP-341 TapSighash, and more hash type and size edge cases;
+  signature over the BIP-341 TapSighash, and more hash type and size edge cases.
+  Spends 43 to 45 sign undefined hash types over the SigMsg that carries the
+  undefined byte, so they fail only at rule 7.2;
 * **invalid_addresses**: strings that are not witness v3 key addresses for the
   given network, each with the reason.
 
@@ -384,7 +389,10 @@ rule its `error` names and differs from a valid spend by a single change. The
 keys, addresses, key generation seeds and the size figures in this text also
 reproduced. Their notes led to the clarifications of the rule order, rules 2,
 3, 7.1 and 7.4, the relay policy and the key derivation, and to spends 32 to 42
-and the invalid addresses, which have not yet been checked independently. Tools:
+and the invalid addresses. At commit `7ae644d` the same validator, unchanged,
+confirmed all 43 spends and the 5 invalid addresses, and the full derivation
+chain from mnemonic to address. Spends 43 to 45, and the valid input 0 now in
+spends 21 and 42, came from their review of that commit. Tools:
 `AMA-CSharp-Code/btc-safe-vector-check`. See
 [issue #2](https://github.com/Zaenus/btc-safe/issues/2).
 

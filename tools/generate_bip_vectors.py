@@ -153,6 +153,9 @@ def main() -> int:
         except ValidationError as e:
             got_valid, got_upg, got_err = False, False, str(e)
         assert got_valid == valid, (desc, got_err)
+        for j in range(len(tx.inputs)):  # the verdict is for input idx; all other inputs must be valid
+            if j != idx:
+                verify_input(tx, j, spent)
         assert got_upg == upgradable, desc
         if valid:
             try:
@@ -240,6 +243,7 @@ def main() -> int:
     padded = Transaction.deserialize(tx.serialize())
     padded.outputs.append(TxOut(0, b"\x6a"))
     lenient = tagged_hash(PQ_SIGHASH_TAG, sig_msg(padded, 1, spent2, 0x03)[:-32])
+    tx.inputs[0].witness = [signed(k1, tx, spent2, 0), k1.blob]
     tx.inputs[1].witness = [k2.sign(lenient) + b"\x03", k2.blob]
     add("invalid: SIGHASH_SINGLE without a corresponding output", tx, spent2, 1, False)
 
@@ -336,8 +340,21 @@ def main() -> int:
     padded = Transaction.deserialize(tx.serialize())
     padded.outputs.append(TxOut(0, b"\x6a"))
     lenient = tagged_hash(PQ_SIGHASH_TAG, sig_msg(padded, 1, spent2, 0x83)[:-32])
+    tx.inputs[0].witness = [signed(k1, tx, spent2, 0), k1.blob]
     tx.inputs[1].witness = [k2.sign(lenient) + b"\x83", k2.blob]
     add("invalid: SIGHASH_SINGLE|ANYONECANPAY without a corresponding output", tx, spent2, 1, False)
+
+    # Undefined hash types signed over the message a validator would compute if
+    # it skipped the list of allowed types but still wrote the byte into SigMsg
+    # (hyperminer, issue #2). BIP-341's SigMsg layout depends only on
+    # hash_type & 3 and & 0x80, so 0x04 has the layout of 0x01 and 0x80/0x84
+    # that of 0x81; only the hash_type byte (offset 1, after the epoch) differs.
+    for ht, layout in ((0x04, 0x01), (0x80, 0x81), (0x84, 0x81)):
+        tx = base_tx()
+        m = bytearray(sig_msg(tx, 0, spent, layout)); m[1] = ht
+        tx.inputs[0].witness = [k1.sign(tagged_hash(PQ_SIGHASH_TAG, bytes(m))) + bytes([ht]), k1.blob]
+        add(f"invalid: undefined hash type 0x{ht:02x}, signed over the SigMsg carrying 0x{ht:02x}", tx, spent, 0,
+            False)
 
     # --- invalid addresses ----------------------------------------------------------
     program1 = compute_commitment(k1.pk)
