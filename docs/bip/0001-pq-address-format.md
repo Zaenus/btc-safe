@@ -125,13 +125,17 @@ Witness version 2 (`bc1z`) is used by BIP-360 (P2MR).
 When an input spends a native output whose scriptPubKey is a witness version 3
 program, the following rules apply. Witness v3 programs are **not** executed as
 Script, so Script limits such as the 520-byte stack element limit do not apply;
-the exact sizes below do.
+the exact sizes below do. The rules are applied in order, and the first rule
+that fails or succeeds decides the result. A non-empty scriptSig therefore
+fails even when the witness program is not 32 bytes, as in Bitcoin Core.
 
 1. The input's scriptSig must be empty.
-2. If the witness program is not 32 bytes, the spend succeeds. (Reserved for
-   future soft forks, as BIP-341 does for witness v1.)
-3. If the witness stack has at least two elements and the first byte of the last
-   element is `0x50`, that element is the *annex* and is removed (BIP-341 rule).
+2. If the witness program is not 32 bytes, the spend succeeds, whatever the
+   witness (it may be empty). (Reserved for future soft forks, as BIP-341 does
+   for witness v1.)
+3. If the witness stack has at least two elements and the last element is
+   non-empty and starts with `0x50`, that element is the *annex* and is removed
+   (BIP-341 rule). An empty last element is never an annex.
 4. At least one element must remain. Call the last one `key_blob`.
 5. `key_blob` must be non-empty and `TaggedHash("PQKeyCommit", key_blob)` must
    equal the witness program. Otherwise fail.
@@ -139,7 +143,7 @@ the exact sizes below do.
    is not defined by this or a later BIP, the spend succeeds whatever the other
    stack elements are (upgrade hook, see below).
 7. For `key_type = 0x01` (ML-DSA-65):
-   1. The stack must be exactly `[signature, key_blob]`, and
+   1. The stack remaining after rule 3 must be exactly `[signature, key_blob]`, and
       `public_key = key_blob[1:]` must be exactly 1,952 bytes.
    2. If the signature is 3,309 bytes, `hash_type = 0x00` (SIGHASH_DEFAULT). If
       it is 3,310 bytes, `hash_type` is its last byte, which is removed; it must be
@@ -149,7 +153,10 @@ the exact sizes below do.
       present). If `hash_type & 3 == SIGHASH_SINGLE` and there is no output with
       the input's index, fail.
    4. `ML-DSA.Verify(public_key, msg, signature, ctx = "bitcoin:pq:tx")` (FIPS 204
-      Algorithm 3, "pure" ML-DSA) must succeed.
+      Algorithm 3, "pure" ML-DSA) must succeed. A signature that FIPS 204's
+      `sigDecode` rejects, such as one with a non-canonical hint encoding, is
+      invalid. Verifiers must not skip that check: accepting a second encoding
+      of a valid signature would let a third party change the wtxid.
 
 `0x50` can never be used as a key type. A two-element stack whose last element
 begins with `0x50` is parsed as `[signature, annex]`, and rule 6 rejects
@@ -180,6 +187,11 @@ input that:
 * uses an undefined key type; or
 * spends a witness v3 program that is not 32 bytes.
 
+Bitcoin Core's per-element witness limits for P2WSH and tapscript inputs do not
+apply to witness v3 inputs. A defined ML-DSA-65 spend has exactly two elements
+of fixed size, so the rules above and the standard transaction weight limit are
+the only limits.
+
 The standard transaction weight limit (400,000 WU) allows at most 73 ML-DSA-65
 inputs per transaction.
 
@@ -208,8 +220,19 @@ stays below current worst cases.
   Wallets should derive it from a BIP-39 seed. ML-DSA has no public
   (non-hardened) derivation, so there are no xpubs: watch-only wallets need each
   public key exported individually. The reference implementation uses
-  hardened-only, SLIP-10-style HMAC-SHA512 derivation with path
-  `m/3'/coin'/account'/index'`; the purpose number is a placeholder.
+  hardened-only, SLIP-10-style derivation from the 64-byte BIP-39 seed:
+
+  ```
+  I = HMAC-SHA512(key = "ML-DSA seed", msg = bip39_seed);  k = I[0:32], c = I[32:64]
+  for each index i in the path (all hardened):
+      I = HMAC-SHA512(key = c, msg = 0x00 || k || ser32(i + 2^31));  k = I[0:32], c = I[32:64]
+  ```
+
+  The final `k` is the 32-byte key generation seed. `ser32` is a 4-byte
+  big-endian integer, as in BIP-32. The path is `m/3'/coin'/account'/index'`
+  (coin 0 for mainnet, 1 for test networks); the purpose number is a
+  placeholder. A wallet standard for post-quantum keys, such as pqhd, may
+  replace this scheme.
 * **Address reuse** does not weaken quantum resistance, but it still harms
   privacy, so wallets should continue to use fresh addresses.
 * **Signing devices** must show the full transaction. Because the signature
@@ -336,7 +359,11 @@ To be determined. No activation mechanism or signalling bit is proposed yet.
   public keys and signatures; invalid hash type bytes; SIGHASH_SINGLE without a
   matching output (signed over the message a lenient implementation would
   compute); non-empty scriptSig; key type `0x50` with and without an annex;
-  and the upgrade hooks.
+  and the upgrade hooks. Spends 32 to 42 were added after independent review:
+  rule order, non-canonical signature encodings, the empty FIPS 204 context, a
+  signature over the BIP-341 TapSighash, and more hash type and size edge cases;
+* **invalid_addresses**: strings that are not witness v3 key addresses for the
+  given network, each with the reason.
 
 Signatures are deterministic FIPS 204 signatures produced by an independent
 implementation (dilithium-py) and verified by the OpenSSL-backed reference
@@ -350,7 +377,16 @@ reproduced all 24 sighash preimages and digests from this text and BIP-341
 without reading the reference code, and verified the 11 valid transaction
 signatures with the pq-crystals reference C implementation (mode 3, context
 `bitcoin:pq:tx`), a third implementation besides dilithium-py and OpenSSL.
-See [issue #2](https://github.com/Zaenus/btc-safe/issues/2).
+hyperminer wrote a validator from rules 1 to 7 of this text, also without
+reading the reference code, and checked ML-DSA-65 with pq-crystals and OpenSSL
+3.5.4. All 32 spends gave the expected result: each invalid spend fails at the
+rule its `error` names and differs from a valid spend by a single change. The
+keys, addresses, key generation seeds and the size figures in this text also
+reproduced. Their notes led to the clarifications of the rule order, rules 2,
+3, 7.1 and 7.4, the relay policy and the key derivation, and to spends 32 to 42
+and the invalid addresses, which have not yet been checked independently. Tools:
+`AMA-CSharp-Code/btc-safe-vector-check`. See
+[issue #2](https://github.com/Zaenus/btc-safe/issues/2).
 
 ## Reference implementation
 

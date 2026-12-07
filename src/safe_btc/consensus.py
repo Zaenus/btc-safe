@@ -9,11 +9,14 @@ Consensus rules (when spending a *native* output whose scriptPubKey is
 ``OP_3 <program>``; P2SH-wrapped witness v3 programs are left unencumbered, as
 BIP-341 does for v1):
 
+The rules apply in order; the first that fails or succeeds decides.
+
 1. The input's scriptSig must be empty.
-2. If the program is not 32 bytes, the spend succeeds (left for future upgrades,
-   exactly like BIP-341 does for witness v1).
-3. If the witness stack has at least two elements and the last one starts with
-   0x50, the last element is the annex and is removed (BIP-341 rule).
+2. If the program is not 32 bytes, the spend succeeds, whatever the witness
+   (left for future upgrades, exactly like BIP-341 does for witness v1).
+3. If the witness stack has at least two elements and the last one is non-empty
+   and starts with 0x50, the last element is the annex and is removed (BIP-341
+   rule).
 4. At least one element must remain. The last one is ``key_blob``.
 5. ``key_blob`` must be non-empty, and
    ``TaggedHash("PQKeyCommit", key_blob)`` must equal the program.
@@ -28,6 +31,8 @@ BIP-341 does for v1):
      non-zero BIP-341 hash type;
    * ``ML-DSA.Verify(pk, sighash, sig, ctx="bitcoin:pq:tx")`` must succeed, where
      ``sighash = TaggedHash("PQSighash", 0x00 || SigMsg(hash_type, 0))``.
+     A signature FIPS 204's sigDecode rejects (e.g. a non-canonical hint
+     encoding) is invalid.
 """
 
 from __future__ import annotations
