@@ -3,6 +3,10 @@
 ## Unreleased
 
 ### Documentation
+- The BIP says the spend verdict is for `input_index` and that every other
+  input is valid, orders the two checks in rule 7.1, and records hyperminer's
+  check of all 43 spends, the invalid addresses and the full derivation chain
+  at `7ae644d` (issue #2).
 - BIP spending rules clarified after hyperminer's independent validator
   (issue #2): the rules apply in order (rule 1 before rule 2); rule 2 allows an
   empty witness; an empty last element is never an annex; rule 7.1 applies to
@@ -21,6 +25,16 @@
   a per-signature cost is charged (issue #2).
 
 ### Added
+- Test vectors: spends 43 to 45, undefined hash types 0x04, 0x80 and 0x84
+  signed over the SigMsg that carries the undefined byte, so a validator that
+  skips the allowed-type list but writes the byte fails them at rule 7.2, not
+  7.4. Suggested by hyperminer (issue #2).
+
+### Changed
+- Test vectors: spends 21 and 42 now give input 0 a valid signature, so the
+  SIGHASH_SINGLE rule is the transaction's only defect. Other vectors are
+  unchanged. The generator now asserts that every other input of each spend is
+  valid.
 - Test vectors: spends 32 to 42 (scriptSig on a 20-byte program, two
   non-canonical hint encodings, hash types 0x80 and 0x84, a 1,953-byte public
   key, the empty FIPS 204 context, a signature over the BIP-341 TapSighash, a

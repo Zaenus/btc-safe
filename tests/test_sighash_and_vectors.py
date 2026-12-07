@@ -11,8 +11,10 @@ import pytest
 from safe_btc.consensus import PolicyError, ValidationError, check_policy, verify_input
 from safe_btc.pq_addresses import address_from_public_key, compute_commitment, is_valid_address, script_pubkey
 from safe_btc.keys import derive_seed, mnemonic_to_seed
-from safe_btc.pq_signatures import MLDSA65
+from safe_btc.hashing import tagged_hash
+from safe_btc.pq_signatures import CONTEXT_TX, MLDSA65
 from safe_btc.transaction import (
+    PQ_SIGHASH_TAG,
     OutPoint,
     Transaction,
     TxIn,
@@ -156,3 +158,16 @@ def test_deserialize_errors_are_value_errors():
     for bad in (b"", b"\x02\x00\x00\x00\xfd", b"\x02\x00\x00\x00\x01" + b"\x00" * 10):
         with pytest.raises(ValueError):
             Transaction.deserialize(bad)
+
+
+@pytest.mark.parametrize("n,layout", [(43, 0x01), (44, 0x81), (45, 0x81)])
+def test_undefined_hash_type_vectors_verify_over_lenient_message(n, layout):
+    """Spends 43-45 carry a real signature over the SigMsg with the undefined byte
+    written in, so a validator that skips the allowed-type list still fails them
+    only if it checks rule 7.2."""
+    v = VECTORS["spends"][n]
+    tx = Transaction.deserialize(bytes.fromhex(v["tx"]))
+    spent = _txouts(v["spent_outputs"])
+    sig, blob = tx.inputs[0].witness
+    m = bytearray(sig_msg(tx, 0, spent, layout)); m[1] = sig[-1]
+    assert MLDSA65.verify(blob[1:], tagged_hash(PQ_SIGHASH_TAG, bytes(m)), sig[:-1], CONTEXT_TX)

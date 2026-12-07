@@ -24,7 +24,7 @@ The rules apply in order; the first that fails or succeeds decides.
    defined, the spend succeeds regardless of the other elements (upgrade hook
    for future signature schemes; non-standard by policy).
 7. For ``key_type = 0x01`` (ML-DSA-65):
-   * the stack must be exactly ``[signature, key_blob]``;
+   * the stack must be exactly ``[signature, key_blob]``; then
    * the public key (``key_blob[1:]``) must be exactly 1,952 bytes;
    * the signature must be 3,309 bytes (hash type SIGHASH_DEFAULT) or 3,310
      bytes, where the last byte is the hash type and must be a valid,
