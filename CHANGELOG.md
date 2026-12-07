@@ -3,6 +3,10 @@
 ## Unreleased
 
 ### Documentation
+- README reworked to lead with what the repository offers now: the
+  verification-cost measurements, the independent pqhd implementation, and
+  the test vectors checked by independent implementers. The shelved witness
+  v3 draft follows, and the roadmap is now a status table.
 - The BIP says the spend verdict is for `input_index` and that every other
   input is valid, orders the two checks in rule 7.1, and records hyperminer's
   check of all 43 spends, the invalid addresses and the full derivation chain
