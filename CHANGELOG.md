@@ -3,10 +3,18 @@
 ## Unreleased
 
 ### Documentation
+- README reworked to lead with what the repository offers now: the
+  verification-cost measurements, the independent pqhd implementation, and
+  the test vectors checked by independent implementers. The shelved witness
+  v3 draft follows, and the roadmap is now a status table.
 - The BIP says the spend verdict is for `input_index` and that every other
   input is valid, orders the two checks in rule 7.1, and records hyperminer's
   check of all 43 spends, the invalid addresses and the full derivation chain
   at `7ae644d` (issue #2).
+- The BIP states exactly which message spends 43 to 45 are signed over
+  (BIP-341's field rules applied to the undefined byte, `sha_outputs`
+  included) and records hyperminer's final check: 46 of 46 spends at
+  `3ff771f`.
 - BIP spending rules clarified after hyperminer's independent validator
   (issue #2): the rules apply in order (rule 1 before rule 2); rule 2 allows an
   empty witness; an empty last element is never an annex; rule 7.1 applies to
